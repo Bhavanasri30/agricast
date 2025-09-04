@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irrigation Tips by Crop</title>
+    <style>
+        :root { --bg:#f7f9fc; --card:#ffffff; --text:#222; --muted:#667085; --brand:#2563eb; --brand-2:#1d4ed8; --border:#e5e7eb; --success:#16a34a; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; color:var(--text); background:linear-gradient(180deg,#eef2ff 0%, #f7f9fc 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+        .container { width:100%; max-width:880px; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:0 10px 30px rgba(2,6,23,0.08); overflow:hidden; }
+        .header { padding:20px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; background:#fff; }
+        .badge { background:#e0f2fe; color:#075985; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+        h1 { margin:0; font-size:18px; font-weight:700; letter-spacing:.2px; }
+        .content { padding:20px 24px 24px; display:grid; grid-template-columns:1fr; gap:16px; }
+        .controls { display:grid; grid-template-columns:1fr auto; gap:12px; }
+        .field { display:grid; gap:6px; }
+        label { font-size:13px; color:var(--muted); font-weight:600; }
+        select, input[type="text"] { height:40px; border:1px solid var(--border); border-radius:10px; padding:0 12px; font-size:14px; outline:none; background:#fff; }
+        button { height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--brand); background:var(--brand); color:#fff; font-weight:700; letter-spacing:.3px; cursor:pointer; transition:background .2s ease, transform .06s ease; }
+        button:hover { background:var(--brand-2); }
+        button:active { transform: translateY(1px); }
+        .tips-card { border:1px solid var(--border); border-radius:12px; padding:16px; background:#fff; }
+        .tips-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+        .tips-title { font-size:16px; font-weight:800; }
+        .crop-name { color:var(--success); }
+        ol { margin:0; padding-left:18px; display:grid; gap:8px; }
+        .muted { color:var(--muted); font-size:13px; }
+        @media (max-width:560px) { .controls{ grid-template-columns:1fr; } button{ width:100%; } }
+    </style>
+    <script>
+        const cropTips = { rice:["Keep soil consistently flooded 2–5 cm during tillering.","Avoid deep flooding; shallow water reduces wastage.","Drain fields 7–10 days before harvest.","Irrigate early morning or evening to limit evaporation.","Use field bunds to prevent runoff and seepage.","Check leaf color; pale leaves can indicate water stress.","After transplanting, irrigate lightly for quick recovery.","Use alternate wetting and drying where feasible."], wheat:["First critical irrigation at crown root initiation (20–25 DAS).","Second irrigation at tillering; third at booting stage.","Avoid waterlogging; ensure quick field drainage.","Irrigate in furrows to save water and protect stems.","Prefer morning irrigation to reduce disease risk.","Mulch lightly to conserve soil moisture.","Reduce water near maturity to improve grain quality.","Monitor soil; keep moist, not saturated."], maize:["Critical stages: knee-high, tasseling, and grain filling.","Avoid water stress during tasseling and silking.","Use ridge–furrow irrigation to improve efficiency.","Irrigate deeply but less frequently for stronger roots.","Control weeds; they compete for water.","Apply mulch to reduce evaporation losses.","Stop irrigation as cobs mature and husks dry.","Check leaves curling mid-day: sign of stress."], cotton:["Maintain moderate moisture from square formation to boll set.","Avoid waterlogging; cotton is sensitive to standing water.","Prefer drip or furrow irrigation to keep canopy dry.","Irrigate in the morning to limit fungal diseases.","Increase frequency during peak flowering.","Reduce water near boll opening to improve fiber.","Mulch to conserve moisture and suppress weeds.","Use soil moisture checks before each irrigation."], sugarcane:["Irrigate immediately after planting; keep soil uniformly moist.","Adopt furrow or drip irrigation for efficiency.","Increase water during grand growth phase (3–7 months).","Avoid waterlogging; ensure good drainage in heavy soils.","Irrigate deeply to encourage deep rooting.","Maintain trash mulching between rows to save water.","Reduce irrigation before harvest to raise sugar content.","Fix intervals by climate: shorter in hot, longer in cool."], soybean:["Critical stages: flowering and pod formation.","Avoid standing water; soybean dislikes waterlogging.","Irrigate early morning to minimize disease risk.","Keep soil evenly moist; don’t let it dry fully.","Mulch to stabilize soil temperature and moisture.","Use furrow irrigation on slopes to reduce erosion.","Reduce water as leaves yellow near maturity.","Check pod fill; stress reduces seed size."], tomato:["Keep soil evenly moist; avoid cycles of dry and wet.","Drip irrigation helps prevent leaf wetting and disease.","Water at root zone; morning is best time.","Mulch to reduce blossom-end rot from moisture swings.","Increase water during fruit set and bulking.","Avoid overhead irrigation late in day.","Reduce watering just before harvest for flavor.","Check wilting midday—if persistent, increase frequency."], potato:["Critical stages: tuber initiation and bulking.","Keep soil moist, not saturated; avoid waterlogging.","Irrigate lightly after planting to settle soil.","Use ridges; apply water in furrows between rows.","Mulch to protect shallow roots and conserve water.","Increase frequency in sandy soils.","Reduce water as vines yellow before harvest.","Monitor cracks in ridges—sign of moisture stress."], groundnut:["Critical stages: flowering, pegging, and pod filling.","Avoid waterlogging; ensure rapid drainage.","Light, frequent irrigation suits sandy soils.","Mulch lightly to conserve moisture.","Stop irrigation 10–15 days before harvest.","Irrigate in evening during hot, dry winds.","Use furrow irrigation to protect pegs.","Watch for leaf wilt as stress indicator."], chili:["Maintain uniform moisture; avoid dry–wet swings.","Drip preferred to keep foliage dry and healthy.","Increase frequency during flowering and fruiting.","Do not overwater; roots are sensitive to soggy soil.","Mulch to reduce evaporation and weeds.","Irrigate mornings; avoid late evening overhead.","Reduce water slightly before final picking.","Check leaf droop mid-morning—adjust schedule."] };
+        function normalizeCrop(value){ return String(value||"").trim().toLowerCase(); }
+        function getTipsForCrop(name){ const key = normalizeCrop(name); if(cropTips[key]) return cropTips[key]; return ["Irrigate early morning or late evening to reduce losses.","Keep soil evenly moist; avoid extremes.","Prefer drip/furrow to save water and reduce disease.","Increase frequency at critical growth stages.","Improve soil with mulch to conserve moisture.","Ensure drainage; avoid standing water.","Adjust schedule to weather and soil type.","Stop or reduce irrigation before harvest as needed."]; }
+        function renderTips(){ const cropInput=document.getElementById("cropInput"); const customInput=document.getElementById("customCrop"); const cropNameEl=document.getElementById("cropName"); const list=document.getElementById("tipsList"); const selected = cropInput.value === "custom" ? customInput.value : cropInput.value; const name = normalizeCrop(selected); const prettyName = name ? name.charAt(0).toUpperCase()+name.slice(1) : "Any Crop"; cropNameEl.textContent = prettyName; const tips = getTipsForCrop(name); list.innerHTML = ""; tips.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; list.appendChild(li); }); }
+        function handleSelectChange(){ const cropInput=document.getElementById("cropInput"); const customWrap=document.getElementById("customWrap"); const customInput=document.getElementById("customCrop"); const showCustom = cropInput.value === "custom"; customWrap.style.display = showCustom ? "block" : "none"; if(!showCustom) customInput.value = ""; }
+        document.addEventListener("DOMContentLoaded", ()=>{ handleSelectChange(); renderTips(); });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="badge">Irrigation Guide</span>
+            <h1>Crop-wise Irrigation Tips</h1>
+            <div style="margin-left:auto"><a href="{{ url_for('index') }}" style="color:#2563eb; text-decoration:none; font-weight:700">Home</a></div>
+        </div>
+        <div class="content">
+            <div class="controls">
+                <div class="field">
+                    <label for="cropInput">Crop name</label>
+                    <select id="cropInput" onchange="handleSelectChange()">
+                        <option value="rice">Rice</option>
+                        <option value="wheat">Wheat</option>
+                        <option value="maize">Maize</option>
+                        <option value="cotton">Cotton</option>
+                        <option value="sugarcane">Sugarcane</option>
+                        <option value="soybean">Soybean</option>
+                        <option value="tomato">Tomato</option>
+                        <option value="potato">Potato</option>
+                        <option value="groundnut">Groundnut</option>
+                        <option value="chili">Chili</option>
+                        <option value="custom">Custom…</option>
+                    </select>
+                </div>
+                <div class="field" id="customWrap" style="display:none;">
+                    <label for="customCrop">Type crop name</label>
+                    <input type="text" id="customCrop" placeholder="e.g., banana" />
+                </div>
+                <div>
+                    <label class="muted">&nbsp;</label>
+                    <button onclick="renderTips()">Get Irrigation Tips</button>
+                </div>
+            </div>
+
+            <div class="tips-card">
+                <div class="tips-header">
+                    <div class="tips-title">Irrigation tips for <span class="crop-name" id="cropName">Any Crop</span></div>
+                    <div class="muted">8 simple, point‑wise tips</div>
+                </div>
+                <ol id="tipsList"></ol>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+

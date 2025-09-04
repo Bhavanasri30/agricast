@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Market Prices & Selling Insights</title>
+    <style>
+        :root {
+            --bg: #f7f9fc;
+            --card: #ffffff;
+            --text: #222;
+            --muted: #667085;
+            --brand: #2563eb;
+            --border: #e5e7eb;
+            --good: #16a34a;
+            --warn: #b45309;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+            color: var(--text);
+            background: linear-gradient(180deg, #eef2ff 0%, #f7f9fc 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+        }
+
+        .title {
+            display: grid;
+            gap: 6px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            letter-spacing: 0.2px;
+        }
+
+        .subtitle { color: var(--muted); font-size: 13px; }
+
+        .search {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search input {
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 12px;
+            min-width: 240px;
+            outline: none;
+            background: #fff;
+        }
+
+        .content {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.06);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .crop-name { font-weight: 800; font-size: 16px; }
+        .unit { color: var(--muted); font-size: 12px; }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .avg { color: var(--good); font-weight: 800; font-size: 18px; }
+        .range { color: var(--muted); font-size: 13px; }
+
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+        .badge {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 12px;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        .list {
+            display: grid;
+            gap: 6px;
+            margin-top: 6px;
+            padding-left: 18px;
+        }
+        .list li { margin: 0; }
+
+        .disclaimer {
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 860px) {
+            .content { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script>
+        const crops = [
+            {
+                name: "Rice",
+                unit: "/quintal",
+                average: 2800,
+                range: "₹2200 – ₹3400",
+                tags: ["Staple", "High demand", "Rabi/Kharif"],
+                points: [
+                    "Old rice often fetches better rates due to lower moisture.",
+                    "Premium varieties (Basmati/Sona Masoori) have strong urban demand.",
+                    "Grades by grain length, aroma, and broken percentage decide price.",
+                    "Moisture target 12–14% for best bids at mandi.",
+                    "Sell after MSP announcements; watch govt procurement schedules.",
+                    "Bagging and clean branding improves private buyer interest.",
+                    "Local festivals/seasonal weddings can raise short-term demand.",
+                    "Transport in dry weather to avoid quality loss."
+                ]
+            },
+            {
+                name: "Wheat",
+                unit: "/quintal",
+                average: 2400,
+                range: "₹2000 – ₹3000",
+                tags: ["Staple", "MSP linked"],
+                points: [
+                    "Protein and test weight are key price drivers.",
+                    "Cleaned and graded lots reduce deductions at the market.",
+                    "Prices firm up post-harvest after initial glut clears.",
+                    "Store aerated, off-floor to prevent moisture uptake.",
+                    "Millers pay premiums for consistent grain size.",
+                    "Keep invoices; FPO channels can offer better negotiation.",
+                    "Track government releases from buffer stocks.",
+                    "Avoid selling during heavy arrivals to prevent lower bids."
+                ]
+            },
+            {
+                name: "Maize",
+                unit: "/quintal",
+                average: 2100,
+                range: "₹1700 – ₹2600",
+                tags: ["Feed industry", "Starch"],
+                points: [
+                    "Moisture must be below 14% to access feed mill buyers.",
+                    "Yellow, uniform kernels earn premiums.",
+                    "Bulk buyers prefer lots >50 quintals.",
+                    "Prices rise with poultry and starch demand cycles.",
+                    "Drying on tarpaulin avoids foreign matter.",
+                    "Consider contracts with local feed plants.",
+                    "Avoid mixing damaged kernels to prevent rejections.",
+                    "Stack on pallets; ensure ventilation in storage."
+                ]
+            },
+            {
+                name: "Cotton",
+                unit: "/quintal (kapas)",
+                average: 7200,
+                range: "₹6000 – ₹8200",
+                tags: ["Fiber", "Export linked"],
+                points: [
+                    "Staple length, micronaire, and trash content set price.",
+                    "Avoid rain-wet picking; moisture deductions are steep.",
+                    "Clean, contamination-free kapas earns better ginner bids.",
+                    "International prices and currency move local rates.",
+                    "Store in dry sheds; keep lots separate by pick date.",
+                    "Bale-ready lots can get faster cash from ginners.",
+                    "Use Jute bags; plastic shreds can lead to rejections.",
+                    "Check CCI activity; it influences mandi sentiment."
+                ]
+            },
+            {
+                name: "Sugarcane",
+                unit: "/tonne",
+                average: 3200,
+                range: "₹2800 – ₹3600",
+                tags: ["Mill supply", "FRP/SAP"],
+                points: [
+                    "Price depends on recovery; ratoon and variety matter.",
+                    "Deliver quickly after harvest to avoid sucrose loss.",
+                    "Coordinate with mill schedules for transport tokens.",
+                    "Heavier, fresh canes reduce deductions.",
+                    "Co-op mills may offer timely payment assurance.",
+                    "Diversion to jaggery units can help in glut.",
+                    "Keep receipts for FRP/SAP differential claims.",
+                    "Watch for state advisories on fair price."
+                ]
+            },
+            {
+                name: "Soybean",
+                unit: "/quintal",
+                average: 4800,
+                range: "₹4200 – ₹5600",
+                tags: ["Oilseed", "Protein meal"],
+                points: [
+                    "Oil and protein content premiums drive rates.",
+                    "Avoid admixture with weeds; dockage cuts bids.",
+                    "Global edible oil trends impact spot prices.",
+                    "Dry to safe moisture before storage to prevent rancidity.",
+                    "Crushers prefer uniform size and color.",
+                    "Futures prices give a clue to near-term moves.",
+                    "Use FPO aggregation for better freight economics.",
+                    "Keep bags in cool, shaded godowns."
+                ]
+            },
+            {
+                name: "Tomato",
+                unit: "/kg",
+                average: 18,
+                range: "₹8 – ₹40",
+                tags: ["Perishable", "Seasonal"],
+                points: [
+                    "Prices are highly volatile; plan staggered harvests.",
+                    "Grade by size and firmness; avoid overripe mixing.",
+                    "Use ventilated crates to prevent crushing.",
+                    "Early morning sales fetch better freshness premium.",
+                    "Contact local hotels/restaurants for steady demand.",
+                    "Try pre-cooling; short cold-chain boosts price.",
+                    "Avoid wetting fruits before transport.",
+                    "Check arrivals in nearby mandis before dispatch."
+                ]
+            },
+            {
+                name: "Potato",
+                unit: "/quintal",
+                average: 1400,
+                range: "₹900 – ₹2200",
+                tags: ["Tuber", "Storage"],
+                points: [
+                    "Grading by size (A/B/C) improves realization.",
+                    "Cold storage lets you sell in off-season at premiums.",
+                    "Chip-grade (low sugar) potatoes get better rates.",
+                    "Avoid greened tubers; they face heavy discounts.",
+                    "Bag gently; bruising reduces shelf value.",
+                    "Link with bulk buyers: chips/snack manufacturers.",
+                    "Track electricity/storage fees against expected price rise.",
+                    "Monitor sprouting; rotate stock regularly."
+                ]
+            },
+            {
+                name: "Groundnut",
+                unit: "/quintal",
+                average: 5200,
+                range: "₹4500 – ₹6200",
+                tags: ["Oilseed", "Bold/Java"],
+                points: [
+                    "Kernel count and oil content define premiums.",
+                    "Sun-dry properly; moisture penalties are common.",
+                    "Shelling quality matters; avoid broken kernels.",
+                    "Bold variety often gets higher export interest.",
+                    "Keep lots free from aflatoxin risk (clean, dry).",
+                    "Engage local oil mills for bulk deals.",
+                    "Use breathable gunny bags; avoid plastic sacks.",
+                    "Rotate stock to maintain flavor quality."
+                ]
+            },
+            {
+                name: "Chili",
+                unit: "/quintal",
+                average: 12000,
+                range: "₹9000 – ₹16000",
+                tags: ["Spice", "Color/Heat"],
+                points: [
+                    "Color value (ASTA) and pungency (SHU) set price.",
+                    "Clean, mold-free dried pods earn top bids.",
+                    "Sun-dry on mats; avoid soil contact.",
+                    "Bag by lot and harvest date for traceability.",
+                    "Traders pay more for uniform stemless grade.",
+                    "Link with masala processors for steady demand.",
+                    "Consider warehousing receipts for finance.",
+                    "Store dry; watch for humidity spikes in monsoon."
+                ]
+            }
+        ];
+
+        function formatCurrency(value, unit) {
+            const isKg = unit.includes("/kg");
+            const formatter = new Intl.NumberFormat('en-IN');
+            const symbol = "₹";
+            return `${symbol}${formatter.format(value)} ${unit}`;
+        }
+
+        function renderCards(filterText = "") {
+            const grid = document.getElementById("grid");
+            grid.innerHTML = "";
+            const f = filterText.trim().toLowerCase();
+            const data = crops.filter(c => !f || c.name.toLowerCase().includes(f));
+            data.forEach(crop => {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                const header = document.createElement("div");
+                header.className = "card-header";
+                header.innerHTML = `<div class="crop-name">${crop.name}</div><div class="unit">Prices ${crop.unit}</div>`;
+
+                const price = document.createElement("div");
+                price.className = "price-row";
+                price.innerHTML = `<span class="avg">${formatCurrency(crop.average, crop.unit)}</span><span class="range">Typical range: ${crop.range}</span>`;
+
+                const badges = document.createElement("div");
+                badges.className = "badges";
+                crop.tags.forEach(t => {
+                    const b = document.createElement("span");
+                    b.className = "badge";
+                    b.textContent = t;
+                    badges.appendChild(b);
+                });
+
+                const list = document.createElement("ul");
+                list.className = "list";
+                crop.points.forEach(p => {
+                    const li = document.createElement("li");
+                    li.textContent = p;
+                    list.appendChild(li);
+                });
+
+                card.appendChild(header);
+                card.appendChild(price);
+                card.appendChild(badges);
+                card.appendChild(list);
+                grid.appendChild(card);
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const search = document.getElementById("search");
+            renderCards("");
+            search.addEventListener("input", (e) => renderCards(e.target.value));
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">
+                <h1>Market Selling Prices of Crops</h1>
+                <div class="subtitle">Average prices, typical ranges, and practical selling tips.</div>
+            </div>
+            <div class="search">
+                <input id="search" type="text" placeholder="Search crop e.g., Rice, Tomato" />
+            </div>
+        </div>
+
+        <div class="content" id="grid"></div>
+
+        <div class="disclaimer">
+            Prices shown are indicative only and vary by region, season, quality, and market conditions. Always check live mandi data and local buyers before selling.
+        </div>
+    </div>
+</body>
+</html>
+
+

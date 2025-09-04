@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AgriCast</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f4f9f4;
+      --card: #fff;
+      --primary: #2f855a;
+      --text: #222;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .topbar {
+      background: var(--primary);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      background: white;
+      color: var(--primary);
+      padding: 8px;
+      border-radius: var(--radius);
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .lang-switch {
+      display: flex;
+      gap: 10px;
+    }
+    .lang-btn {
+      background: var(--card);
+      color: var(--primary);
+      border: none;
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s, color 0.2s;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .hero {
+      background: var(--card);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+      text-align: center;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--text);
+      text-decoration: none;
+      transition: 0.2s;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .card:hover {
+      background: var(--primary);
+      color: #fff;
+      transform: translateY(-4px);
+    }
+    .icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🌱</span>
+      <span id="title">AgriCast</span>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn active" id="btn-en" onclick="setLanguage('en')">English</button>
+      <button class="lang-btn" id="btn-te" onclick="setLanguage('te')">తెలుగు</button>
+    </div>
+  </header>
+  <main class="container">
+    <div class="hero">
+      <h2 id="welcome">Welcome to AgriCast 🌾</h2>
+      <p id="desc">Smart Weather & Crop Companion for Farmers. Get forecasts, crop tips, irrigation alerts, pest warnings, and more in your own language.</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="forecasting.html">
+        <span class="icon">☁️</span>
+        <span id="card-forecast">Forecasts</span>
+      </a>
+      <a class="card" href="irrigation_tips.html">
+        <span class="icon">💧</span>
+        <span id="card-irrigation">Irrigation</span>
+      </a>
+      <a class="card" href="market_prices.html">
+        <span class="icon">💹</span>
+        <span id="card-market">Market Prices</span>
+      </a>
+      <a class="card" href="about.html">
+        <span class="icon">👥</span>
+        <span id="card-about">About</span>
+      </a>
+    </div>
+  </main>
+  <script>
+    const translations = {
+      en: {
+        title: "AgriCast",
+        welcome: "Welcome to AgriCast 🌾",
+        desc: "Smart Weather & Crop Companion for Farmers. Get forecasts, crop tips, irrigation alerts, pest warnings, and more in your own language.",
+        card_forecast: "Forecasts",
+        card_irrigation: "Irrigation",
+        card_market: "Market Prices",
+        card_about: "About",
+        btn_en: "English",
+        btn_te: "తెలుగు"
+      },
+      te: {
+        title: "అగ్రికాస్ట్",
+        welcome: "అగ్రికాస్ట్ కు స్వాగతం 🌾",
+        desc: "రైతులకు స్మార్ట్ వాతావరణం మరియు పంట సహాయకుడు. వాతావరణ సూచనలు, పంట సలహాలు, నీటిపారుదల హెచ్చరికలు, పురుగు హెచ్చరికలు మరియు మరిన్ని మీ భాషలో పొందండి.",
+        card_forecast: "వాతావరణ సూచనలు",
+        card_irrigation: "నీటి పంచాయితీ",
+        card_market: "మార్కెట్ ధరలు",
+        card_about: "గురించి",
+        btn_en: "English",
+        btn_te: "తెలుగు"
+      }
+    };
+
+    function setLanguage(lang) {
+      document.getElementById('title').textContent = translations[lang].title;
+      document.getElementById('welcome').textContent = translations[lang].welcome;
+      document.getElementById('desc').textContent = translations[lang].desc;
+      document.getElementById('card-forecast').textContent = translations[lang].card_forecast;
+      document.getElementById('card-irrigation').textContent = translations[lang].card_irrigation;
+      document.getElementById('card-market').textContent = translations[lang].card_market;
+      document.getElementById('card-about').textContent = translations[lang].card_about;
+      document.getElementById('btn-en').textContent = translations[lang].btn_en;
+      document.getElementById('btn-te').textContent = translations[lang].btn_te;
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-te').classList.toggle('active', lang === 'te');
+      document.documentElement.lang = lang;
+    }
+    setLanguage('en');
+  </script>
+</body>
+</html>    
+</body>
+</html>

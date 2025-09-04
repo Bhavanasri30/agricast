@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>10-Day Weather Forecast</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #83a4d4, #b6fbff);
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #222;
+    }
+    #forecast {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .day-card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .day-card b {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>10-Day Weather Forecast</h1>
+  <div id="forecast">Fetching weather...</div>
+
+  <script>
+    // Ask for location
+    navigator.geolocation.getCurrentPosition(success, error);
+
+    async function success(position) {
+  let lat = position.coords.latitude;
+  let lon = position.coords.longitude;
+  let apiKey = "YOUR_API_KEY";  // 🔑 Replace with your OpenWeather API key
+
+  // One Call API (daily forecast)
+  let url = `https://api.openweathermap.org/data/3.0/onecall?lat=${lat}&lon=${lon}&exclude=minutely,hourly,alerts&appid=${apiKey}&units=metric`;
+
+      try {
+        let response = await fetch(url);
+        let data = await response.json();
+
+        let forecastDiv = document.getElementById("forecast");
+        forecastDiv.innerHTML = "";
+
+        // Show up to 10 days forecast
+        data.daily.slice(0, 10).forEach((day) => {
+          let date = new Date(day.dt * 1000).toDateString();
+          forecastDiv.innerHTML += `
+            <div class="day-card">
+              <b>${date}</b>
+              🌡 Day: ${day.temp.day}°C | Night: ${day.temp.night}°C <br>
+              ☁ ${day.weather[0].description} <br>
+              💧 Humidity: ${day.humidity}% <br>
+              🌬 Wind: ${day.wind_speed} m/s
+            </div>
+          `;
+        });
+      } catch (e) {
+        document.getElementById("forecast").innerHTML = "Error fetching weather data.";
+      }
+    }
+
+    function error() {
+      document.getElementById("forecast").innerHTML = "❌ Location access denied.";
+    }
+  </script>
+</body>
+</html>

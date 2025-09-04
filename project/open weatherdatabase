@@ -1,0 +1,26 @@
+from flask import Flask, render_template, request
+import os
+from google.cloud import firestore
+
+# Set the path to your service account key
+os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = "serviceAccount.json"
+
+app = Flask(__name__)
+db = firestore.Client()
+
+@app.route('/')
+def index():
+    # Example: Read data from Firestore
+    docs = db.collection('messages').stream()
+    messages = [doc.to_dict() for doc in docs]
+    return render_template('index.html', messages=messages)
+
+@app.route('/add_message', methods=['POST'])
+def add_message():
+    text = request.form.get('text')
+    if text:
+        db.collection('messages').add({'text': text})
+    return 'Message added!', 200
+
+if __name__ == '__main__':
+    app.run(debug=True)

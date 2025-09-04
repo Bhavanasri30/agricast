@@ -1,0 +1,11 @@
+navigator.geolocation.getCurrentPosition(success, error);
+
+function success(position) {
+    let lat = position.coords.latitude;
+    let lon = position.coords.longitude;
+    console.log("Latitude:", lat, "Longitude:", lon);
+}
+
+function error() {
+    console.log("Unable to fetch location");
+}

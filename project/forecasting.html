@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriCast - Crops</title>
+  <style>
+    :root {
+      --bg: #f4f9f4;
+      --card: #ffffff;
+      --primary: #2f855a;
+      --text: #222;
+      --muted: #555;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav a.active {
+      text-decoration: underline;
+    }
+
+    main {
+      padding: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 15px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    ul li {
+      margin-bottom: 6px;
+    }
+
+    .highlight {
+      background: #e6f7ee;
+      padding: 8px;
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+    }
+
+    section { display: none; }
+    section.active { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌾 AgriCast</h1>
+    <nav>
+      <a href="#" onclick="showPage('forecasts')" class="active">Forecasts</a>
+      <a href="#" onclick="showPage('crops')">Crops</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Forecasts -->
+    <section id="forecasts" class="active">
+      <h2>☁ 10-Day Forecast</h2>
+      <div class="grid" id="forecastGrid"></div>
+    </section>
+
+    <!-- Crops -->
+    <section id="crops">
+      <h2>🌱 Crop Recommendations</h2>
+      <div class="card">
+        <h3>✅ Suitable Crop for Forecast</h3>
+        <div class="highlight" id="cropName">Loading...</div>
+      </div>
+      <div class="card">
+        <h3>📌 Growing Tips & Suggestions</h3>
+        <ul id="cropTips"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Dummy 10-day forecast (you can connect to API later)
+    const forecastData = [
+      { day: "Day 1", temp: 30, rain: 10, wind: 8 },
+      { day: "Day 2", temp: 31, rain: 15, wind: 10 },
+      { day: "Day 3", temp: 29, rain: 50, wind: 12 },
+      { day: "Day 4", temp: 27, rain: 70, wind: 15 },
+      { day: "Day 5", temp: 28, rain: 60, wind: 14 },
+      { day: "Day 6", temp: 33, rain: 5, wind: 9 },
+      { day: "Day 7", temp: 34, rain: 0, wind: 7 },
+      { day: "Day 8", temp: 35, rain: 2, wind: 6 },
+      { day: "Day 9", temp: 32, rain: 20, wind: 10 },
+      { day: "Day 10", temp: 30, rain: 40, wind: 11 }
+    ];
+
+    // Render forecast grid (5 left, 5 right)
+    const forecastGrid = document.getElementById("forecastGrid");
+    forecastData.forEach(f => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h3>${f.day}</h3>
+        🌡 Temp: ${f.temp}°C<br>
+        🌧 Rain: ${f.rain}%<br>
+        💨 Wind: ${f.wind} km/h`;
+      forecastGrid.appendChild(card);
+    });
+
+    // Decide crop based on forecast (simple logic)
+    const avgRain = forecastData.reduce((a, b) => a + b.rain, 0) / forecastData.length;
+    const avgTemp = forecastData.reduce((a, b) => a + b.temp, 0) / forecastData.length;
+
+    let crop = "";
+    let tips = [];
+
+    if (avgRain > 40 && avgTemp < 30) {
+      crop = "Rice 🌾";
+      tips = [
+        "Choose clayey or loamy soil for better water retention.",
+        "Ensure fields remain flooded during initial growth.",
+        "Use high-yielding varieties suitable for local climate.",
+        "Apply nitrogen in 3 split doses.",
+        "Control pests like stem borers using eco-friendly sprays."
+      ];
+    } else if (avgRain < 20 && avgTemp > 32) {
+      crop = "Millets 🌿";
+      tips = [
+        "Best for dry regions with low rainfall.",
+        "Sow seeds directly in well-prepared soil.",
+        "Apply farmyard manure for soil fertility.",
+        "Requires very little irrigation.",
+        "Harvest within 70-90 days depending on variety."
+      ];
+    } else {
+      crop = "Maize 🌽";
+      tips = [
+        "Needs moderate rainfall and warm weather.",
+        "Plant in rows with proper spacing.",
+        "Apply organic manure before sowing.",
+        "Irrigate regularly during flowering stage.",
+        "Protect from stem borers and armyworms."
+      ];
+    }
+
+    // Show crop details
+    document.getElementById("cropName").innerText = crop;
+    const tipsList = document.getElementById("cropTips");
+    tips.forEach(t => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      tipsList.appendChild(li);
+    });
+
+    // Navigation
+    function showPage(pageId) {
+      document.querySelectorAll("main section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+
+      document.querySelectorAll("nav a").forEach(link => link.classList.remove("active"));
+      event.target.classList.add("active");
+    }
+  </script>
+</body>
+</html>
